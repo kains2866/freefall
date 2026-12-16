@@ -50,6 +50,8 @@ public enum BrainLaunch {
                  defaultModel: "gemini-3.1-flash-lite", keyHint: "aistudio.google.com/apikey"),
         Provider(name: "DeepSeek", vendor: "deepseek", keyAccount: "DEEPSEEK_API_KEY",
                  defaultModel: "deepseek-flash", keyHint: "platform.deepseek.com/api_keys"),
+        Provider(name: "Magpie", vendor: "magpie", keyAccount: nil,
+                 defaultModel: "managed", keyHint: "Choose a vision model in Magpie, then restart Freefall."),
         Provider(name: "Local", vendor: "ollama", keyAccount: nil,
                  defaultModel: "qwen2.5vl:7b", keyHint: "Runs on this Mac with Ollama, no key needed"),
         Provider(name: ChatGPTPlan.providerName, vendor: "chatgpt", keyAccount: nil,
@@ -137,6 +139,7 @@ public enum BrainLaunch {
     /// "OpenRouter" + "google/gemini-3.1-flash-lite" -> "openrouter:google/gemini-3.1-flash-lite".
     public static func spec(provider name: String, model: String) -> String {
         let p = provider(named: name)
+        if p.vendor == "magpie" { return "magpie:managed" }
         let m = model.trimmingCharacters(in: .whitespacesAndNewlines)
         return "\(p.vendor):\(m.isEmpty ? p.defaultModel : m)"
     }

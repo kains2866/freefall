@@ -35,8 +35,9 @@ def _apply_key_envs(cfg: Config, pairs: list[str] | None) -> None:
 
 
 def _config_from_args(args) -> Config:
+    managed = getattr(args, "provider", None) == "magpie:managed"
     overrides = {
-        "provider": getattr(args, "provider", None),
+        "provider": None if managed else getattr(args, "provider", None),
         "decider": getattr(args, "decider", None),
         "max_turns": getattr(args, "max_turns", None),
         "fps": getattr(args, "fps", None),
@@ -56,6 +57,22 @@ def _config_from_args(args) -> Config:
     if getattr(args, "exclude_app", None):
         cfg.exclude_bundle_ids = list(cfg.exclude_bundle_ids) + list(args.exclude_app)
     _apply_key_envs(cfg, getattr(args, "key_env", None))
+    if managed:
+        # A disconnected gateway must never fall back to another provider.
+        from urllib.parse import urlsplit
+
+        vendor, model = split_spec(cfg.provider)
+        endpoint = urlsplit(cfg.base_url("openai-compatible"))
+        if (
+            vendor != "openai-compatible"
+            or not model
+            or endpoint.hostname not in {"127.0.0.1", "localhost", "::1"}
+            or endpoint.path != "/agent/freefall/v1"
+            or endpoint.query
+            or endpoint.fragment
+        ):
+            raise ConfigError("Select a Freefall model in Magpie and restart Freefall.")
+        cfg.key_envs[vendor] = []  # The local gateway needs no upstream key.
     return cfg
 
 

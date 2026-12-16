@@ -3,6 +3,11 @@ import Testing
 @testable import FreefallCore
 
 @Suite struct BrainLaunchTests {
+    @Test func magpieDisclosesRouting() {
+        #expect(BrainLaunch.spec(provider: "Magpie", model: "") == "magpie:managed")
+        #expect(Disclosure.recipients(provider: "Magpie", liveProvider: nil, openAIKey: false)
+                == ["Magpie and its selected model provider"])
+    }
     static let fake = "sk-or-v1-" + String(repeating: "x", count: 16)  // synthetic, built at runtime
     @Test func providerSpecUsesModelOrDefault() {
         #expect(BrainLaunch.spec(provider: "OpenRouter", model: "google/gemini-3.1-flash-lite") == "openrouter:google/gemini-3.1-flash-lite")
